@@ -1,5 +1,7 @@
 package al.mat.nutriseek.ui
 
+import al.mat.nutriseek.ui.model.NutrientData
+import al.mat.nutriseek.viewmodel.NutritionViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -23,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel // Pastikan import ini ada
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,16 +34,20 @@ import kotlinx.coroutines.launch
 fun NutritionScreen(
     foodName: String = "Nasi Padang",
     onBack: () -> Unit = {},
-    // Panggil ViewModel di sini
     viewModel: NutritionViewModel = viewModel()
 ) {
+    // Panggil ViewModel untuk memuat data saat foodName berubah
+    LaunchedEffect(foodName) {
+        viewModel.loadNutrition(foodName)
+    }
+
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Ambil data dari ViewModel (Biar aman pas rotasi layar)
+    // Ambil data dari ViewModel
     val dataNutrisi = viewModel.nutrientList
+    val totalKkal = viewModel.totalKkal
 
-    // --- SETUP WARNA ---
     val headerBlue = Color(0xFF29B6F6)
     val bgGray = Color(0xFFF0F0F0)
     val highlightBlue = Color(0xFF29B6F6)
@@ -71,7 +78,6 @@ fun NutritionScreen(
                 .padding(paddingValues)
                 .padding(horizontal = 24.dp)
         ) {
-            // Judul
             Text(
                 text = "$foodName:",
                 fontSize = 20.sp,
@@ -80,7 +86,6 @@ fun NutritionScreen(
                 modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)
             )
 
-            // Kartu Putih Utama
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 shape = RoundedCornerShape(24.dp),
@@ -94,7 +99,6 @@ fun NutritionScreen(
                     Text("Rincian Nutrisi", fontSize = 14.sp, color = Color.DarkGray)
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // === LAZY LIST ===
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -117,13 +121,11 @@ fun NutritionScreen(
                             )
                         }
                     }
-                    // =================
 
                     Spacer(modifier = Modifier.height(24.dp))
                     Text("Total Nutrisi Per Sajian", fontSize = 14.sp, color = Color.DarkGray)
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // === BAR KALORI ===
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -141,13 +143,12 @@ fun NutritionScreen(
                                 .align(Alignment.CenterStart),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("1.250 Kcal", color = Color.White, fontSize = 14.sp, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium)
+                            Text("${totalKkal.toInt()} Kcal", color = Color.White, fontSize = 14.sp, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium)
                         }
                     }
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    // Tombol
                     Button(
                         onClick = { /* TODO */ },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -163,7 +164,6 @@ fun NutritionScreen(
     }
 }
 
-// Komponen Item List (Dipanggil oleh LazyColumn di atas)
 @Composable
 fun NutrientRowView(item: NutrientData, borderColor: Color, onClick: () -> Unit) {
     Row(
@@ -180,7 +180,7 @@ fun NutrientRowView(item: NutrientData, borderColor: Color, onClick: () -> Unit)
         Box(modifier = Modifier.size(32.dp).background(Color.White).border(1.dp, borderColor, RoundedCornerShape(4.dp)).padding(2.dp))
         Spacer(modifier = Modifier.width(12.dp))
         Text(text = item.label, fontSize = 14.sp, color = Color.Black)
-        Spacer(modifier = Modifier.weight(1f)) // Spacer Weight
+        Spacer(modifier = Modifier.weight(1f))
         Text(text = "|", color = Color.Black.copy(alpha = 0.6f), fontWeight = FontWeight.Light)
         Spacer(modifier = Modifier.width(20.dp))
         Text(text = item.value, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.Black, softWrap = false)

@@ -13,6 +13,7 @@ import al.mat.nutriseek.ui.theme.NutriseekTheme   // ini otomatis ada saat proje
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             NutriseekTheme {
                 Surface(
@@ -25,3 +26,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+
