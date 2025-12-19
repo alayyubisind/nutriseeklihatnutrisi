@@ -47,6 +47,16 @@ fun NutritionScreen(
     // Ambil data dari ViewModel
     val dataNutrisi = viewModel.nutrientList
     val totalKkal = viewModel.totalKkal
+    val isLoading = viewModel.isLoading
+    val message = viewModel.message
+
+    // Tampilkan Snackbar jika ada pesan dari ViewModel
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearMessage()
+        }
+    }
 
     val headerBlue = Color(0xFF29B6F6)
     val bgGray = Color(0xFFF0F0F0)
@@ -99,26 +109,32 @@ fun NutritionScreen(
                     Text("Rincian Nutrisi", fontSize = 14.sp, color = Color.DarkGray)
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 240.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(dataNutrisi) { item ->
-                            NutrientRowView(
-                                item = item,
-                                borderColor = borderColor,
-                                onClick = {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            message = "${item.label}: ${item.detailInfo}",
-                                            actionLabel = "Tutup",
-                                            duration = SnackbarDuration.Short
-                                        )
+                    if (isLoading && dataNutrisi.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = highlightBlue)
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 240.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(dataNutrisi) { item ->
+                                NutrientRowView(
+                                    item = item,
+                                    borderColor = borderColor,
+                                    onClick = {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                message = "${item.label}: ${item.detailInfo}",
+                                                actionLabel = "Tutup",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
                         }
                     }
 
@@ -150,13 +166,26 @@ fun NutritionScreen(
                     Spacer(modifier = Modifier.height(32.dp))
 
                     Button(
-                        onClick = { /* TODO */ },
+                        onClick = { 
+                            if (!isLoading) {
+                                viewModel.addToJournal()
+                            }
+                        },
+                        enabled = !isLoading && viewModel.currentFood != null,
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = highlightBlue),
                         shape = RoundedCornerShape(8.dp),
                         border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.1f))
                     ) {
-                        Text("Tambahkan ke Jurnal", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text("Tambahkan ke Tracking", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
                     }
                 }
             }

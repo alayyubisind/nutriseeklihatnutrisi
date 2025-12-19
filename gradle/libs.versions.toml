@@ -1,5 +1,5 @@
 [versions]
-agp = "8.2.2"
+agp = "8.12.2"
 kotlin = "1.9.23"
 composeCompiler = "1.5.12"
 
@@ -18,6 +18,8 @@ supabase = "2.5.2"
 ktor = "2.3.7"
 serializationJson = "1.6.3"
 
+retrofit = "2.9.0"
+okhttp = "4.12.0"
 
 [libraries]
 # Core AndroidX
@@ -45,6 +47,11 @@ supabase-gotrue = { group = "io.github.jan-tennert.supabase", name = "gotrue-kt"
 # Network & Serialization
 ktor-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
+
+# Retrofit & GSON (Added for Assignment)
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+retrofit-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
+okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }

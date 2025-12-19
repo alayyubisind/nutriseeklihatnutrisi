@@ -97,6 +97,11 @@ dependencies {
     implementation(libs.ktor.okhttp)
     implementation(libs.kotlinx.serialization.json)
 
+    // Retrofit (Added for Assignment)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.gson)
+    implementation(libs.okhttp.logging)
+
     // Testing
     testImplementation(libs.junit)
 
